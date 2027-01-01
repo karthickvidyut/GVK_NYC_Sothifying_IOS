@@ -148,11 +148,9 @@ workflows:
         script: |
           flutter pub get
 
-      - name: Generate app icons
-        script: |
-          dart run flutter_launcher_icons
+  
 
-      - name: Analyze Flutter code
+     - name: Analyze Flutter code
         script: |
           flutter analyze --no-fatal-infos --no-fatal-warnings
 
