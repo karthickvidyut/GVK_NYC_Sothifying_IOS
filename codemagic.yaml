@@ -16,33 +16,24 @@ workflows:
         script: |
           python3 - <<'PY'
           from pathlib import Path
-
           manifest = Path('android/app/src/main/AndroidManifest.xml')
           text = manifest.read_text()
-
           permissions = [
               '<uses-permission android:name="android.permission.RECORD_AUDIO"/>',
               '<uses-permission android:name="android.permission.INTERNET"/>',
               '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>',
               '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>',
           ]
-
           for permission in permissions:
               if permission not in text:
-                  text = text.replace(
-                      '<application',
-                      permission + '\n    <application',
-                      1
-                  )
-
+                  text = text.replace('<application', permission + '\n    <application', 1)
           if '<queries>' not in text:
               text = text.replace('</manifest>', '''    <queries>
                   <intent><action android:name="android.speech.RecognitionService" /></intent>
               </queries>
           </manifest>''')
-
           manifest.write_text(text)
-          print('Microphone and speech recognition declarations added.')
+          print('Android permissions configured.')
           PY
 
       - name: Install dependencies and generate app icon
@@ -59,7 +50,6 @@ workflows:
         script: |
           python3 - <<'PY'
           from pathlib import Path
-
           kts = Path('android/app/build.gradle.kts')
           groovy = Path('android/app/build.gradle')
 
@@ -122,14 +112,13 @@ workflows:
         script: |
           flutter create --platforms=ios --org com.karthickvidyut --project-name karthik_nyc_tour .
 
-      - name: Configure iOS app permissions and display name
+      - name: Configure iOS permissions and display name
         script: |
           python3 - <<'PY'
           import plistlib
           from pathlib import Path
 
           path = Path('ios/Runner/Info.plist')
-
           with path.open('rb') as f:
               data = plistlib.load(f)
 
@@ -141,16 +130,14 @@ workflows:
           with path.open('wb') as f:
               plistlib.dump(data, f)
 
-          print('iOS permissions and display name configured.')
+          print('iOS permissions configured.')
           PY
 
       - name: Install Flutter packages
         script: |
           flutter pub get
 
-  
-
-     - name: Analyze Flutter code
+      - name: Analyze Flutter code
         script: |
           flutter analyze --no-fatal-infos --no-fatal-warnings
 
@@ -191,27 +178,24 @@ workflows:
         script: |
           flutter create --platforms=ios --org com.karthickvidyut --project-name karthik_nyc_tour .
 
-      - name: Add iOS permissions and display name
+      - name: Configure iOS permissions
         script: |
-          python3 - <<'PYCODE'
+          python3 - <<'PY'
           import plistlib
           from pathlib import Path
 
           path = Path('ios/Runner/Info.plist')
-
           with path.open('rb') as f:
               data = plistlib.load(f)
 
           data['CFBundleDisplayName'] = 'Karthik NYC Tour'
-          data['NSLocationWhenInUseUsageDescription'] = 'Karthik NYC Tour uses your location to show your position and record your walking route while you use the app.'
-          data['NSMicrophoneUsageDescription'] = 'Karthik NYC Tour uses the microphone for voice assistant commands when you choose voice input.'
-          data['NSSpeechRecognitionUsageDescription'] = 'Karthik NYC Tour converts your voice commands to text when you use the voice assistant.'
+          data['NSLocationWhenInUseUsageDescription'] = 'Karthik NYC Tour uses your location while you use the app.'
+          data['NSMicrophoneUsageDescription'] = 'Karthik NYC Tour uses the microphone for voice assistant commands.'
+          data['NSSpeechRecognitionUsageDescription'] = 'Karthik NYC Tour converts voice commands to text.'
 
           with path.open('wb') as f:
               plistlib.dump(data, f)
-
-          print('iOS display name and permission descriptions configured.')
-          PYCODE
+          PY
 
       - name: Install Flutter packages and generate app icons
         script: |
